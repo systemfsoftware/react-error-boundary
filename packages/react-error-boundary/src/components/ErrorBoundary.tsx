@@ -1,8 +1,8 @@
 import { Component, createElement, type ErrorInfo, type ReactNode } from 'react'
 import type { Opaque } from '../opaque'
 import type { ErrorBoundaryProps, FallbackProps } from '../types'
-import { ErrorBoundaryContextProvider } from './ErrorBoundaryContextProvider'
 import { hasArrayChanged } from '../utils/hasArrayChanged'
+import { ErrorBoundaryContextProvider } from './ErrorBoundaryContextProvider'
 
 const isDevelopment = import.meta.env.DEV
 

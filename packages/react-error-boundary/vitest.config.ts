@@ -8,21 +8,24 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig({
   test: {
-    passWithNoTests: true,
     projects: [
       {
         extends: true,
         plugins: [
           storybookTest({
             configDir: path.join(dirname, '.storybook'),
-            storybookScript: 'pnpm storybook -- --ci',
+            storybookScript: 'pnpm storybook --ci',
           }),
         ],
         test: {
           name: 'storybook',
           browser: {
             enabled: true,
-            provider: playwright({}),
+            provider: playwright(
+              process.env.CHROMIUM_PATH === undefined
+                ? {}
+                : { launchOptions: { executablePath: process.env.CHROMIUM_PATH } },
+            ),
             headless: true,
             instances: [{ browser: 'chromium' }],
           },
@@ -33,8 +36,8 @@ export default defineConfig({
         test: {
           name: 'unit',
           environment: 'node',
-          include: ['src/**/*.ts'],
           includeSource: ['src/**/*.ts'],
+          setupFiles: ['./vitest.unit.setup.ts'],
         },
       },
     ],

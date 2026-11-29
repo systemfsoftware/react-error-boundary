@@ -8,7 +8,10 @@ export default defineConfig({
   clean: true,
   target: 'node20',
   deps: { onlyBundle: false },
-  define: { 'import.meta.env.DEV': 'false' },
+  define: {
+    'import.meta.env.DEV': 'false',
+    'import.meta.vitest': 'undefined',
+  },
   outExtensions: ({ format }) => ({
     js: format === 'es' ? '.js' : '.cjs',
     dts: format === 'es' ? '.d.ts' : '.d.cts',

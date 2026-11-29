@@ -1,5 +1,6 @@
-// The library reads `import.meta.env.DEV` to decide whether to log development warnings. tsdown defines it as `false`
-// in the published build, which is what the upstream 6.1.6 build shipped; tests run with it `true`.
+import type * as Vitest from '@systemfsoftware/vitest'
+import type * as Schema from 'effect/Schema'
+
 declare global {
   interface ImportMetaEnv {
     readonly DEV: boolean
@@ -7,6 +8,21 @@ declare global {
 
   interface ImportMeta {
     readonly env: ImportMetaEnv
+    readonly vitest?: { readonly running: true }
+  }
+
+  var inSourceProperty: {
+    readonly it: typeof Vitest.it
+    readonly schemas: {
+      readonly absent: typeof Schema.Undefined
+      readonly finite: typeof Schema.Finite
+      readonly flag: typeof Schema.Boolean
+      readonly items: ReturnType<typeof Schema.Array<typeof Schema.Unknown>>
+      readonly keyList: ReturnType<
+        typeof Schema.Union<[typeof Schema.Undefined, ReturnType<typeof Schema.Array<typeof Schema.Unknown>>]>
+      >
+      readonly zero: ReturnType<typeof Schema.Literals<[0, -0]>>
+    }
   }
 }
 

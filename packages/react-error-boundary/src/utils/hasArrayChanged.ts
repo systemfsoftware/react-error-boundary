@@ -1,56 +1,72 @@
-import fc from 'fast-check'
 import type { Opaque } from '../opaque'
 
-/**
- * Whether two optional key arrays differ. An absent array counts as empty, and items compare with `Object.is`.
- */
-export function hasArrayChanged(prev: Opaque[] | undefined, next: Opaque[] | undefined): boolean {
+export function hasArrayChanged(prev: readonly Opaque[] | undefined, next: readonly Opaque[] | undefined): boolean {
   return !haveSameItems(itemsOrEmpty(prev), itemsOrEmpty(next))
 }
 
-function itemsOrEmpty(items: Opaque[] | undefined): Opaque[] {
+function itemsOrEmpty(items: readonly Opaque[] | undefined): readonly Opaque[] {
   return items === undefined ? [] : items
 }
 
-function haveSameItems(a: Opaque[], b: Opaque[]): boolean {
+function haveSameItems(a: readonly Opaque[], b: readonly Opaque[]): boolean {
   return a.length === b.length && a.every((item, index) => Object.is(item, b[index]))
 }
 
-if (import.meta.vitest) {
-  const { describe, expect, it } = import.meta.vitest
+function oppositeZero(value: number): number {
+  if (Object.is(value, -0)) {
+    return 0
+  }
+  return -0
+}
+if (import.meta.vitest !== undefined) {
+  const { it } = globalThis.inSourceProperty
+  const { absent, finite, flag, items, keyList, zero } = globalThis.inSourceProperty.schemas
 
-  describe('hasArrayChanged', () => {
-    it('Should_ReportNoChange_When_AnArrayIsComparedWithItself', () => {
-      fc.assert(
-        fc.property(fc.array(fc.anything()), (items) => {
-          expect(hasArrayChanged(items, items)).toBe(false)
-        }),
-      )
-    })
+  it.prop(
+    '∀keys_Copy_=keys',
+    { of: [items], subject: hasArrayChanged },
+    (changed, [keys]) => changed(keys, [...keys]) === false,
+  )
 
-    it('Should_ReportNoChange_When_ItemsMatchPositionByObjectIs', () => {
-      fc.assert(
-        fc.property(fc.array(fc.anything()), (items) => {
-          expect(hasArrayChanged(items, [...items])).toBe(false)
-        }),
-      )
-    })
+  it.prop(
+    '∀absent_Empty_=empty',
+    { of: [absent], subject: hasArrayChanged },
+    (changed, [missing]) => changed(missing, []) === false,
+  )
 
-    it('Should_ReportChange_When_LengthDiffers', () => {
-      fc.assert(
-        fc.property(fc.array(fc.anything()), fc.anything(), (items, extra) => {
-          expect(hasArrayChanged(items, [...items, extra])).toBe(true)
-        }),
-      )
-    })
+  it.prop(
+    '∀empty_Absent_=absent',
+    { of: [absent], subject: hasArrayChanged },
+    (changed, [missing]) => changed([], missing) === false,
+  )
 
-    it('Should_TreatAbsentAsEmpty_When_OneSideIsUndefined', () => {
-      fc.assert(
-        fc.property(fc.array(fc.anything()), (items) => {
-          expect(hasArrayChanged(undefined, items)).toBe(items.length > 0)
-          expect(hasArrayChanged(items, undefined)).toBe(items.length > 0)
-        }),
-      )
-    })
-  })
+  it.prop(
+    '∀items_Prepend_≠items',
+    { of: [items], subject: hasArrayChanged },
+    (changed, [list]) => changed(list, [{}, ...list]) === true,
+  )
+
+  it.prop(
+    '∀pair_Order_=swap',
+    { of: [keyList, keyList], subject: hasArrayChanged },
+    (changed, [left, right]) => changed(left, right) === changed(right, left),
+  )
+
+  it.prop(
+    '∀n_Reflexive_=n',
+    { of: [finite], subject: hasArrayChanged },
+    (changed, [value]) => changed([value], [value]) === false,
+  )
+
+  it.prop(
+    '∀z_Sign_≠zero',
+    { of: [zero], subject: hasArrayChanged },
+    (changed, [value]) => changed([value], [oppositeZero(value)]) === true,
+  )
+
+  it.prop(
+    '∀list_Flag_=differ',
+    { of: [items, flag], subject: hasArrayChanged },
+    (changed, [list, changedList]) => changed(list, changedList ? [{}, ...list] : list) === changedList,
+  )
 }

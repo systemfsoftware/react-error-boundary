@@ -2,27 +2,26 @@ import {
   type ComponentRef,
   type ComponentType,
   createElement,
-  type ForwardRefExoticComponent,
   forwardRef,
+  type ForwardRefExoticComponent,
+  type JSX,
   type PropsWithoutRef,
   type RefAttributes,
 } from 'react'
+import { jsx } from 'react/jsx-runtime'
 import { ErrorBoundary } from '../components/ErrorBoundary'
 import type { ErrorBoundaryProps } from '../types'
 
 export function withErrorBoundary<Props extends object, Type extends ComponentType<Props>>(
   Component: Type & ComponentType<Props>,
   errorBoundaryProps: ErrorBoundaryProps,
-): ForwardRefExoticComponent<PropsWithoutRef<Props> & RefAttributes<ComponentRef<Type>>> {
-  const Wrapped = forwardRef<ComponentRef<Type>, Props>((props, ref) =>
-    createElement(
-      ErrorBoundary,
-      errorBoundaryProps,
-      createElement(Component, { ...props, ref } as Props),
-    )
+): ForwardRefExoticComponent<
+  PropsWithoutRef<JSX.LibraryManagedAttributes<Type, Props>> & RefAttributes<ComponentRef<Type>>
+> {
+  const Wrapped = forwardRef<ComponentRef<Type>, JSX.LibraryManagedAttributes<Type, Props>>((props, ref) =>
+    createElement(ErrorBoundary, errorBoundaryProps, jsx(Component, { ...props, ref }))
   )
 
-  // Format for display in DevTools
   Wrapped.displayName = `withErrorBoundary(${displayNameOf(Component)})`
 
   return Wrapped
