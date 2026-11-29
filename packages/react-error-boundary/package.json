@@ -55,7 +55,8 @@
     "lint": "f=${OXLINT_FORMAT:-${AGENT:+agent}}; effect-tsgo oxlint . --type-aware --format=${f:-default}",
     "test": "vitest run",
     "prepare": "pnpm run build",
-    "prepublishOnly": "pnpm run build"
+    "prepublishOnly": "pnpm run build",
+    "storybook": "storybook dev -p 6006 --no-open"
   },
   "peerDependencies": {
     "@types/react": "^18.0.0 || ^19.0.0",
@@ -68,20 +69,22 @@
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
+    "@storybook/addon-vitest": "^10.6.9",
+    "@storybook/react-vite": "^10.6.9",
     "@systemfsoftware/oxlint-config-frontend": "^0.1.2",
+    "@systemfsoftware/storybook-gherkin": "^6.0.1",
     "@systemfsoftware/vitest": "^4.1.3",
-    "@testing-library/jest-dom": "^6.6.4",
-    "@testing-library/react": "^16.3.0",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.2.3",
+    "@vitest/browser-playwright": "^5.1.2",
     "effect": "^4.1.5",
-    "jsdom": "^26.1.0",
+    "fast-check": "^4.11.0",
     "publint": "^0.3.25",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
+    "storybook": "^10.6.9",
     "tsdown": "^0.23.7",
     "typescript": "^5.9.3",
-    "vitest": "^5.1.1",
-    "vitest-fail-on-console": "^0.10.1"
+    "vitest": "^5.1.1"
   }
 }

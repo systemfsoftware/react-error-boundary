@@ -1,19 +1,24 @@
-import { type ComponentProps, type ComponentRef, type ComponentType, createElement, forwardRef, type JSX } from 'react'
+import {
+  type ComponentRef,
+  type ComponentType,
+  createElement,
+  type ForwardRefExoticComponent,
+  forwardRef,
+  type PropsWithoutRef,
+  type RefAttributes,
+} from 'react'
 import { ErrorBoundary } from '../components/ErrorBoundary'
 import type { ErrorBoundaryProps } from '../types'
 
-export function withErrorBoundary<
-  // ComponentProps and ComponentRef are themselves constrained by
-  // JSXElementConstructor<any>, so the parameter they read has to be too.
-  Type extends ComponentType<any>,
->(Component: Type, errorBoundaryProps: ErrorBoundaryProps) {
-  type Props = JSX.LibraryManagedAttributes<Type, ComponentProps<Type>>
-
+export function withErrorBoundary<Props extends object, Type extends ComponentType<Props>>(
+  Component: Type & ComponentType<Props>,
+  errorBoundaryProps: ErrorBoundaryProps,
+): ForwardRefExoticComponent<PropsWithoutRef<Props> & RefAttributes<ComponentRef<Type>>> {
   const Wrapped = forwardRef<ComponentRef<Type>, Props>((props, ref) =>
     createElement(
       ErrorBoundary,
       errorBoundaryProps,
-      createElement(Component, { ...props, ref }),
+      createElement(Component, { ...props, ref } as Props),
     )
   )
 

@@ -2,6 +2,7 @@ import { Component, createElement, type ErrorInfo, type ReactNode } from 'react'
 import type { Opaque } from '../opaque'
 import type { ErrorBoundaryProps, FallbackProps } from '../types'
 import { ErrorBoundaryContextProvider } from './ErrorBoundaryContextProvider'
+import { hasArrayChanged } from '../utils/hasArrayChanged'
 
 const isDevelopment = import.meta.env.DEV
 
@@ -125,18 +126,6 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
 function hasCaughtTwice(state: ErrorBoundaryState, prevState: ErrorBoundaryState): boolean {
   return state.didCatch && prevState.didCatch
-}
-
-function hasArrayChanged(prev: Opaque[] | undefined, next: Opaque[] | undefined): boolean {
-  return !haveSameItems(itemsOrEmpty(prev), itemsOrEmpty(next))
-}
-
-function itemsOrEmpty(items: Opaque[] | undefined): Opaque[] {
-  return items === undefined ? [] : items
-}
-
-function haveSameItems(a: Opaque[], b: Opaque[]): boolean {
-  return a.length === b.length && a.every((item, index) => Object.is(item, b[index]))
 }
 
 function renderFallbackFor(props: ErrorBoundaryProps, fallbackProps: FallbackProps): ReactNode {
