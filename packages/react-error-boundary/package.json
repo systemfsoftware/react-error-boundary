@@ -1,0 +1,86 @@
+{
+  "name": "@systemfsoftware/react-error-boundary",
+  "version": "6.1.6",
+  "description": "Simple reusable React error boundary component",
+  "type": "module",
+  "license": "MIT",
+  "author": "Brian Vaughn <brian.david.vaughn@gmail.com>",
+  "contributors": [
+    "Brian Vaughn <brian.david.vaughn@gmail.com> (https://github.com/bvaughn/)"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/systemfsoftware/react-error-boundary.git",
+    "directory": "packages/react-error-boundary"
+  },
+  "bugs": {
+    "url": "https://github.com/systemfsoftware/react-error-boundary/issues"
+  },
+  "homepage": "https://github.com/systemfsoftware/react-error-boundary/tree/main/packages/react-error-boundary#readme",
+  "keywords": [
+    "react",
+    "reactjs",
+    "error",
+    "error-boundary",
+    "error-handling",
+    "fallback"
+  ],
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "f=${OXLINT_FORMAT:-${AGENT:+agent}}; effect-tsgo oxlint . --type-aware --format=${f:-default}",
+    "test": "vitest run",
+    "prepare": "pnpm run build",
+    "prepublishOnly": "pnpm run build"
+  },
+  "peerDependencies": {
+    "@types/react": "^18.0.0 || ^19.0.0",
+    "react": "^18.0.0 || ^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@systemfsoftware/oxlint-config-frontend": "^0.1.2",
+    "@systemfsoftware/oxlint-config-recommended": "^8.0.3",
+    "@testing-library/jest-dom": "^6.6.4",
+    "@testing-library/react": "^16.3.0",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.2.3",
+    "jsdom": "^26.1.0",
+    "publint": "^0.3.25",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "tsdown": "^0.23.7",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.1",
+    "vitest-fail-on-console": "^0.10.1"
+  }
+}
