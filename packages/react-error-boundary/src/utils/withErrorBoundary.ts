@@ -5,7 +5,6 @@ import type { ErrorBoundaryProps } from '../types'
 export function withErrorBoundary<
   // ComponentProps and ComponentRef are themselves constrained by
   // JSXElementConstructor<any>, so the parameter they read has to be too.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   Type extends ComponentType<any>,
 >(Component: Type, errorBoundaryProps: ErrorBoundaryProps) {
   type Props = JSX.LibraryManagedAttributes<Type, ComponentProps<Type>>
@@ -14,13 +13,24 @@ export function withErrorBoundary<
     createElement(
       ErrorBoundary,
       errorBoundaryProps,
-      createElement(Component, { ...props, ref } as Props),
+      createElement(Component, { ...props, ref }),
     )
   )
 
   // Format for display in DevTools
-  const name = Component.displayName || Component.name || 'Unknown'
-  Wrapped.displayName = `withErrorBoundary(${name})`
+  Wrapped.displayName = `withErrorBoundary(${displayNameOf(Component)})`
 
   return Wrapped
+}
+
+function displayNameOf(Component: { readonly displayName?: string | undefined; readonly name: string }): string {
+  return firstNonEmpty(Component.displayName, Component.name)
+}
+
+function firstNonEmpty(...names: (string | undefined)[]): string {
+  return names.find(isNonEmpty) ?? 'Unknown'
+}
+
+function isNonEmpty(name: string | undefined): name is string {
+  return name !== undefined && name !== ''
 }

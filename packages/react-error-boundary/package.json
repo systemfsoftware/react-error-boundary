@@ -69,11 +69,12 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@systemfsoftware/oxlint-config-frontend": "^0.1.2",
-    "@systemfsoftware/oxlint-config-recommended": "^8.0.3",
+    "@systemfsoftware/vitest": "^4.1.3",
     "@testing-library/jest-dom": "^6.6.4",
     "@testing-library/react": "^16.3.0",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.2.3",
+    "effect": "^4.1.5",
     "jsdom": "^26.1.0",
     "publint": "^0.3.25",
     "react": "^19.2.3",

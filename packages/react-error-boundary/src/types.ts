@@ -1,11 +1,12 @@
 import type { ComponentType, ErrorInfo, PropsWithChildren, ReactNode } from 'react'
+import type { Opaque } from './opaque'
 
 export type FallbackProps = {
-  error: unknown
-  resetErrorBoundary: (...args: unknown[]) => void
+  error: Opaque
+  resetErrorBoundary: (...args: Opaque[]) => void
 }
 
-export type OnErrorCallback = (error: unknown, info: ErrorInfo) => void
+export type OnErrorCallback = (error: Opaque, info: ErrorInfo) => void
 
 type ErrorBoundarySharedProps = PropsWithChildren<{
   /**
@@ -14,18 +15,18 @@ type ErrorBoundarySharedProps = PropsWithChildren<{
    * @param error Value that was thrown; typically an instance of `Error`
    * @param info React "component stack" identifying where the error was thrown
    */
-  onError?: (error: unknown, info: ErrorInfo) => void
+  onError?: (error: Opaque, info: ErrorInfo) => void
 
   /**
    * Optional callback to be notified when an error boundary is reset so React can retry the failed render.
    */
   onReset?: (
     details:
-      | { reason: 'imperative-api'; args: unknown[] }
+      | { reason: 'imperative-api'; args: Opaque[] }
       | {
         reason: 'keys'
-        prev: unknown[] | undefined
-        next: unknown[] | undefined
+        prev: Opaque[] | undefined
+        next: Opaque[] | undefined
       },
   ) => void
 
@@ -34,7 +35,7 @@ type ErrorBoundarySharedProps = PropsWithChildren<{
    * This can be useful when an error condition may be tied to some specific state (that can be uniquely identified by key).
    * See the documentation for examples of how to use this prop.
    */
-  resetKeys?: unknown[]
+  resetKeys?: Opaque[]
 }>
 
 export type ErrorBoundaryPropsWithComponent = ErrorBoundarySharedProps & {

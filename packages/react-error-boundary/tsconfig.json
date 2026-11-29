@@ -22,8 +22,11 @@
     "noUncheckedSideEffectImports": true,
     "exactOptionalPropertyTypes": true,
 
-    "types": ["@testing-library/jest-dom", "@testing-library/jest-dom/vitest"]
+    "types": ["@testing-library/jest-dom", "@testing-library/jest-dom/vitest"],
+    "paths": {
+      "@systemfsoftware/react-error-boundary": ["./src/index.ts"]
+    }
   },
-  "include": ["src", "vitest.d.ts", "vitest.config.ts", "vitest.setup.ts", "tsdown.config.ts", "oxlint.config.ts"],
+  "include": ["src", "tests", "vitest.config.ts", "vitest.setup.ts", "tsdown.config.ts", "oxlint.config.ts"],
   "exclude": []
 }

@@ -16,10 +16,7 @@
     "pnpm-lock.yaml",
     "coverage/**",
     "docs/**",
-    "**/CHANGELOG.md",
-    // dprint's TypeScript plugin cannot format this file: it rewrites the bare JSX statements at lines 103-105 into
-    // invalid code. The file stays as upstream wrote it.
-    "packages/react-error-boundary/src/utils/withErrorBoundary.test.tsx"
+    "**/CHANGELOG.md"
   ],
   "plugins": [
     "https://plugins.dprint.dev/typescript-0.96.1.wasm",

@@ -1,15 +1,16 @@
 import { useContext, useMemo, useState } from 'react'
 import { ErrorBoundaryContext } from '../context/ErrorBoundaryContext'
+import type { Opaque } from '../opaque'
 import { assertErrorBoundaryContext } from '../utils/assertErrorBoundaryContext'
 
 type UseErrorBoundaryState =
-  | { error: unknown; hasError: true }
+  | { error: Opaque; hasError: true }
   | { error: null; hasError: false }
 
 export type UseErrorBoundaryApi = {
-  error: unknown | null
+  error: Opaque
   resetBoundary: () => void
-  showBoundary: (error: unknown) => void
+  showBoundary: (error: Opaque) => void
 }
 
 /**
@@ -23,7 +24,7 @@ export function useErrorBoundary(): {
   /**
    * The currently visible `Error` (if one has been thrown).
    */
-  error: unknown | null
+  error: Opaque
 
   /**
    * Method to reset and retry the nearest active error boundary (if one is active).
@@ -37,7 +38,7 @@ export function useErrorBoundary(): {
    * Errors thrown in event handlers, or after async code has run, will not be caught automatically.
    * This method is a way to imperatively show the nearest error boundary for those errors.
    */
-  showBoundary: (error: unknown) => void
+  showBoundary: (error: Opaque) => void
 } {
   const context = useContext(ErrorBoundaryContext)
 
@@ -57,7 +58,7 @@ export function useErrorBoundary(): {
         resetErrorBoundary()
         setState({ error: null, hasError: false })
       },
-      showBoundary: (error: unknown) =>
+      showBoundary: (error: Opaque) =>
         setState({
           error,
           hasError: true,
