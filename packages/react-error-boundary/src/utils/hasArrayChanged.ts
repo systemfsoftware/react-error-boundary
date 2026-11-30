@@ -22,16 +22,14 @@ function itemsOrEmpty(items: readonly Opaque[] | undefined): readonly Opaque[] {
 function haveSameItems(a: readonly Opaque[], b: readonly Opaque[]): boolean {
   return a.length === b.length && a.every((item, index) => Object.is(item, b[index]))
 }
-
-function oppositeZero(value: number): number {
-  if (Object.is(value, -0)) {
-    return 0
-  }
-  return -0
-}
 if (import.meta.vitest !== undefined) {
   const { it } = globalThis.inSourceProperty
-  const { absent, finite, flag, items, keyList, zero } = globalThis.inSourceProperty.schemas
+  const { blank, finite, flag, items, keyList, signed } = globalThis.inSourceProperty.schemas
+
+  const isZero = (value: number): boolean => value === 0
+  const isRightZero = (_left: number, right: number): boolean => isZero(right)
+  const bothZero = (left: number, right: number): boolean => isZero(left) && isZero(right)
+  const isOppositeZeros = (left: number, right: number): boolean => bothZero(left, right) && !Object.is(left, right)
 
   it.prop(
     '∀keys_Copy_=keys',
@@ -40,15 +38,18 @@ if (import.meta.vitest !== undefined) {
   )
 
   it.prop(
-    '∀absent_Empty_=empty',
-    { of: [absent], subject: hasArrayChanged },
-    (changed, [missing]) => changed(missing, []) === false,
-  )
-
-  it.prop(
-    '∀empty_Absent_=absent',
-    { of: [absent], subject: hasArrayChanged },
-    (changed, [missing]) => changed([], missing) === false,
+    '∀blank_Pair_=empty',
+    {
+      of: [blank, blank],
+      subject: hasArrayChanged,
+      cover: {
+        leftAbsent: [(left) => left === undefined, 0.05],
+        leftEmpty: [(left) => left !== undefined, 0.05],
+        rightAbsent: [(_, right) => right === undefined, 0.05],
+        rightEmpty: [(_, right) => right !== undefined, 0.05],
+      },
+    },
+    (changed, [left, right]) => changed(left, right) === false,
   )
 
   it.prop(
@@ -70,9 +71,19 @@ if (import.meta.vitest !== undefined) {
   )
 
   it.prop(
-    '∀z_Sign_≠zero',
-    { of: [zero], subject: hasArrayChanged },
-    (changed, [value]) => changed([value], [oppositeZero(value)]) === true,
+    '∀sign_Flip_≠same',
+    {
+      of: [signed, signed],
+      subject: hasArrayChanged,
+      cover: {
+        negativeLeft: [(left) => left < 0, 0.05],
+        zeroLeft: [isZero, 0.05],
+        zeroRight: [isRightZero, 0.05],
+        oppositeZeros: [isOppositeZeros, 0.05],
+        positiveLeft: [(left) => left > 0, 0.05],
+      },
+    },
+    (changed, [left, right]) => changed([left], [right]) === !Object.is(left, right),
   )
 
   it.prop(
