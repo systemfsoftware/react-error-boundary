@@ -1,7 +1,18 @@
 import type { Opaque } from '../opaque'
 
-export function hasArrayChanged(prev: readonly Opaque[] | undefined, next: readonly Opaque[] | undefined): boolean {
-  return !haveSameItems(itemsOrEmpty(prev), itemsOrEmpty(next))
+export function hasArrayChanged(prev: readonly Opaque[] | undefined, next: readonly Opaque[] | undefined): boolean
+export function hasArrayChanged(next: readonly Opaque[] | undefined): (prev: readonly Opaque[] | undefined) => boolean
+export function hasArrayChanged(
+  ...args:
+    | readonly [prev: readonly Opaque[] | undefined, next: readonly Opaque[] | undefined]
+    | readonly [next: readonly Opaque[] | undefined]
+): boolean | ((prev: readonly Opaque[] | undefined) => boolean) {
+  if (args.length === 2) {
+    const [prev, next] = args
+    return !haveSameItems(itemsOrEmpty(prev), itemsOrEmpty(next))
+  }
+  const [next] = args
+  return (prev) => !haveSameItems(itemsOrEmpty(prev), itemsOrEmpty(next))
 }
 
 function itemsOrEmpty(items: readonly Opaque[] | undefined): readonly Opaque[] {

@@ -6,21 +6,22 @@ import { ErrorBoundaryContextProvider } from './ErrorBoundaryContextProvider'
 
 const isDevelopment = import.meta.env.DEV
 
+type ResetDetails = Parameters<NonNullable<ErrorBoundaryProps['onReset']>>[0]
+
 type ErrorBoundaryState =
   | {
     didCatch: true
     error: Opaque
+    resetKeys: Opaque[] | undefined
   }
   | {
     didCatch: false
     error: null
+    resetKeys: Opaque[] | undefined
   }
 
-type ResetDetails = Parameters<NonNullable<ErrorBoundaryProps['onReset']>>[0]
-
-const initialState: ErrorBoundaryState = {
-  didCatch: false,
-  error: null,
+function initialErrorBoundaryState(resetKeys: Opaque[] | undefined): ErrorBoundaryState {
+  return { didCatch: false, error: null, resetKeys }
 }
 
 /**
@@ -50,11 +51,15 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   constructor(props: ErrorBoundaryProps) {
     super(props)
 
-    this.state = initialState
+    this.state = initialErrorBoundaryState(props.resetKeys)
   }
 
   static getDerivedStateFromError(error: Error) {
     return { didCatch: true, error }
+  }
+
+  static getDerivedStateFromProps(props: ErrorBoundaryProps, state: ErrorBoundaryState): ErrorBoundaryState | null {
+    return nextStateForResetKeys(state, props.resetKeys)
   }
 
   // An arrow property keeps `this` bound without a bind call, and gives the fallback one stable reference.
@@ -62,7 +67,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     if (this.state.didCatch) {
       this.notifyReset({ args, reason: 'imperative-api' })
 
-      this.setState(initialState)
+      this.setState({ didCatch: false, error: null })
     }
   }
 
@@ -70,26 +75,19 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     this.props.onError?.(error, info)
   }
 
-  componentDidUpdate(
-    prevProps: ErrorBoundaryProps,
-    prevState: ErrorBoundaryState,
-  ) {
-    // There's an edge case where if the thing that triggered the error happens to *also* be in the resetKeys array,
-    // we'd end up resetting the error boundary immediately.
-    // This would likely trigger a second error to be thrown.
-    // So we make sure that we don't check the resetKeys on the first call of cDU after the error is set.
-    if (!this.shouldResetOnKeys(prevProps, prevState)) {
-      return
+  getSnapshotBeforeUpdate(prevProps: ErrorBoundaryProps, prevState: ErrorBoundaryState): null {
+    if (this.shouldReportKeysReset(prevProps, prevState)) {
+      this.notifyReset({
+        next: this.props.resetKeys,
+        prev: prevProps.resetKeys,
+        reason: 'keys',
+      })
     }
 
-    this.notifyReset({
-      next: this.props.resetKeys,
-      prev: prevProps.resetKeys,
-      reason: 'keys',
-    })
-
-    this.setState(initialState)
+    return null
   }
+
+  componentDidUpdate(): void {}
 
   render() {
     const { children } = this.props
@@ -112,8 +110,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     this.props.onReset?.(details)
   }
 
-  private shouldResetOnKeys(prevProps: ErrorBoundaryProps, prevState: ErrorBoundaryState): boolean {
-    return hasCaughtTwice(this.state, prevState) && hasArrayChanged(prevProps.resetKeys, this.props.resetKeys)
+  private shouldReportKeysReset(prevProps: ErrorBoundaryProps, prevState: ErrorBoundaryState): boolean {
+    return prevState.didCatch && hasArrayChanged(prevProps.resetKeys, this.props.resetKeys)
   }
 
   private renderFallback(error: Opaque): ReactNode {
@@ -124,8 +122,12 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 }
 
-function hasCaughtTwice(state: ErrorBoundaryState, prevState: ErrorBoundaryState): boolean {
-  return state.didCatch && prevState.didCatch
+function nextStateForResetKeys(state: ErrorBoundaryState, resetKeys: Opaque[] | undefined): ErrorBoundaryState | null {
+  return hasArrayChanged(state.resetKeys, resetKeys) ? stateAfterKeysChange(state, resetKeys) : null
+}
+
+function stateAfterKeysChange(state: ErrorBoundaryState, resetKeys: Opaque[] | undefined): ErrorBoundaryState {
+  return state.didCatch ? { didCatch: false, error: null, resetKeys } : { ...state, resetKeys }
 }
 
 function renderFallbackFor(props: ErrorBoundaryProps, fallbackProps: FallbackProps): ReactNode {
