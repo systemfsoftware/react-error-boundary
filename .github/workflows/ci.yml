@@ -79,6 +79,23 @@ jobs:
           node-version: ${{ matrix.node }}
       - uses: ./.github/actions/pnpm-store
       - run: pnpm install --frozen-lockfile
+      # The storybook project drives real Chromium, so the lane fetches the browser build the lockfile's playwright
+      # version names, with the system libraries headless Chromium needs.
+      - id: browser
+        name: Restore the Playwright browser
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: playwright-${{ runner.os }}-
+      - name: Install the Playwright browser
+        run: pnpm --filter @systemfsoftware/react-error-boundary exec playwright install --with-deps chromium
+      # Only a push to main writes the browser cache, as with the pnpm store.
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.browser.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.browser.outputs.cache-primary-key }}
       - run: pnpm test
 
   # The one check the ruleset requires and the Mergify queue gates on; the name matches the shared CI of the other
