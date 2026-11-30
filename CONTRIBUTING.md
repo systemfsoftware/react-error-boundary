@@ -1,41 +1,29 @@
 # Contributing
 
-Thanks for your interest in contributing to this project!
+The library lives in [`packages/react-error-boundary`](packages/react-error-boundary). The repository root holds the workspace, the toolchain and the release configuration.
 
-Here are a couple of guidelines to keep in mind before opening a Pull Request:
+Thanks for your interest in contributing! Please open a GitHub issue for discussion _before_ submitting any significant change to the API, including new features or functionality. Please don't submit code written by code-generation tools such as Copilot or Claude without first reviewing and testing it.
 
-- Please open a GitHub issue for discussion _before_ submitting any significant changes to this API (including new features or functionality).
-- Please don't submit code that has been written by code-generation tools such as Copilot or Claude without first reviewing and testing the changeset.
+## Setup
 
-## Local development
+The toolchain is pinned in `flake.nix`. With Nix installed:
 
-To get started:
 ```sh
+nix develop
 pnpm install
 ```
 
-### Running the documentation site locally
+## Checks
 
-The documentation site is a great place to test pending changes. It runs on localhost port 3000 and can be started by running:
-```sh
-pnpm dev 
-```
-
-### Running tests locally
-
-To run unit tests locally:
 ```sh
 pnpm test
-```
-
-### Updating assets
-
-Before submitting, also make sure to update generated docs/examples:
-```
-pnpm compile
-pnpm prettier
+pnpm typecheck
 pnpm lint
+pnpm format:check
 ```
 
-> [!NOTE]
-> If you forget this step, CI will remind you!
+Unit tests live next to the code they cover in `packages/react-error-boundary/src`, and run in jsdom through [vitest](https://vitest.dev/). The test setup is in `packages/react-error-boundary/vitest.setup.ts`.
+
+## Changes and releases
+
+Each change to the package carries a changeset intent in [`.changeset/`](.changeset/README.md). Pull requests merge through the merge queue once CI is green. The Release workflow turns pending intents into a version pull request, writes `CHANGELOG.md`, tags the release and publishes to npm through trusted publishing, with no npm token stored in the repository.

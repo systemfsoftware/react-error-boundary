@@ -1,4 +1,9 @@
+allowBuilds:
+  esbuild: false
+  # dprint's postinstall fetches its platform binary; the repository runs dprint as a devDependency.
+  dprint: true
 packages:
-  - integrations/*
-  - lib/*
-  - src/*
+  - packages/*
+versioning:
+  changelog:
+    storage: repository

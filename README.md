@@ -1,43 +1,39 @@
-<img src="https://react-error-boundary-lib.vercel.app/og.png" alt="react-error-boundary logo" width="400" height="210" />
+# @systemfsoftware/react-error-boundary
 
-`react-error-boundary`: Reusable React [error boundary](https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary) component. Supports all React renderers (including React DOM and React Native).
+`@systemfsoftware/react-error-boundary`: Reusable React [error boundary](https://react.dev/reference/react/Component#catching-rendering-errors-with-an-error-boundary) component. Supports all React renderers (including React DOM and React Native).
 
-### If you like this project, 🎉 [become a sponsor](https://github.com/sponsors/bvaughn/) or ☕ [buy me a coffee](http://givebrian.coffee/)
+This package is the [react-error-boundary](https://github.com/bvaughn/react-error-boundary) 6.1.6 library, published under the `@systemfsoftware` scope. Its public API is unchanged; see [LICENSE](LICENSE) for the upstream MIT copyright.
 
 > [!NOTE]
 > Projects using frameworks or runtimes that don't support ES Modules should use version 5 of this library.
 
-## Getting started
+## Install
 
 ```sh
 # npm
-npm install react-error-boundary
+npm install @systemfsoftware/react-error-boundary
 
 # pnpm
-pnpm add react-error-boundary
+pnpm add @systemfsoftware/react-error-boundary
 
 # yarn
-yarn add react-error-boundary
+yarn add @systemfsoftware/react-error-boundary
 ```
-
-## Documentation
-
-Read the [react-error-boundary docs](https://react-error-boundary-lib.vercel.app/) for examples, API reference, and troubleshooting. The docs also include a [frequently asked questions guide](https://react-error-boundary-lib.vercel.app/common-questions).
 
 ## Quick start
 
 Wrap an `ErrorBoundary` around the part of the tree where you want to show a fallback UI if rendering fails. Your fallback can call `resetErrorBoundary` to clear the error and retry rendering:
 
 ```tsx
-"use client";
+'use client'
 
-import { ErrorBoundary, getErrorMessage } from "react-error-boundary";
+import { ErrorBoundary, getErrorMessage } from '@systemfsoftware/react-error-boundary'
 
 export default function App() {
   return (
     <ErrorBoundary
       fallbackRender={({ error, resetErrorBoundary }) => (
-        <div role="alert">
+        <div role='alert'>
           <p>Something went wrong:</p>
           <pre>{getErrorMessage(error)}</pre>
           <button onClick={resetErrorBoundary}>Try again</button>
@@ -52,7 +48,7 @@ export default function App() {
     >
       {/* Components protected by this boundary */}
     </ErrorBoundary>
-  );
+  )
 }
 ```
 
@@ -77,37 +73,37 @@ For event handler errors and async callback errors:
 - In React 19, `useTransition` Actions can be an alternative: errors thrown from a function passed to the returned `startTransition` function are caught by the nearest boundary.
 
 ```tsx
-"use client";
+'use client'
 
-import { useTransition } from "react";
-import { ErrorBoundary } from "react-error-boundary";
+import { ErrorBoundary } from '@systemfsoftware/react-error-boundary'
+import { useTransition } from 'react'
 
 function AddCommentContainer() {
   return (
     <ErrorBoundary fallback={<p>Could not add comment</p>}>
       <AddCommentButton />
     </ErrorBoundary>
-  );
+  )
 }
 
 function AddCommentButton() {
-  const [isPending, startTransition] = useTransition();
+  const [isPending, startTransition] = useTransition()
 
   function handleClick() {
     startTransition(async () => {
-      await addComment();
-    });
+      await addComment()
+    })
   }
 
   return (
     <button disabled={isPending} onClick={handleClick}>
-      {isPending ? "Adding..." : "Add comment"}
+      {isPending ? 'Adding...' : 'Add comment'}
     </button>
-  );
+  )
 }
 ```
 
-<!-- react-lib-tools:api:begin -->
+## API
 
 ## Components
 
@@ -119,6 +115,7 @@ Wrap this component around other React components to "catch" errors and render a
 Catches errors thrown while rendering the tree below it.
 
 Does not catch errors from:
+
 - Server-side rendering
 - Event handlers
 - The error boundary itself
@@ -204,13 +201,14 @@ Convenience hook for imperatively showing or dismissing error boundaries.
 
 **Returns:** The currently visible `error` (if one has been thrown), a `resetBoundary` method to reset and retry the nearest active error boundary, and a `showBoundary` method to display an error in the nearest error boundary
 
-<!-- react-lib-tools:api:end -->
-
 # FAQ
+
 ## `ErrorBoundary` cannot be used as a JSX component
+
 This error can be caused by a version mismatch between [react](https://npmjs.com/package/react) and [@types/react](https://npmjs.com/package/@types/react). To fix this, ensure that both match exactly, e.g.:
 
 If using NPM:
+
 ```json
 {
   ...
@@ -222,6 +220,7 @@ If using NPM:
 ```
 
 If using Yarn:
+
 ```json
 {
   ...
@@ -235,3 +234,11 @@ If using Yarn:
 ---
 
 [This blog post](https://kentcdodds.com/blog/use-react-error-boundary-to-handle-errors-in-react) shows more examples of how this package can be used, although it was written for the [version 3 API](https://github.com/bvaughn/react-error-boundary/releases/tag/v3.1.4).
+
+## Development
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the workspace setup, checks and release flow.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
