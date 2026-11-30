@@ -5,7 +5,16 @@ import {
   useErrorBoundary,
   withErrorBoundary,
 } from '@systemfsoftware/react-error-boundary'
-import { Component, forwardRef, type ReactNode, type Ref, useImperativeHandle, useRef, useState } from 'react'
+import {
+  Component,
+  forwardRef,
+  type ReactNode,
+  type Ref,
+  StrictMode,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react'
 
 export type FallbackKind = 'static' | 'component' | 'render'
 export type ThrownKind = 'error' | 'string' | 'null'
@@ -123,6 +132,38 @@ export function ResetPage({ initiallyFailing }: { readonly initiallyFailing: boo
       >
         <Child failing={failing} thrown='error' />
       </ErrorBoundary>
+    </main>
+  )
+}
+
+export function OrderedResetPage() {
+  const [failing, setFailing] = useState(true)
+  const [key, setKey] = useState(1)
+  const [resets, setResets] = useState(0)
+  const [caught, setCaught] = useState(0)
+
+  return (
+    <main>
+      <button type='button' onClick={() => setKey((current) => current + 1)}>
+        Change the reset key
+      </button>
+      <output aria-label='Reset count'>{resets}</output>
+      <output aria-label='Caught count'>{caught}</output>
+      <StrictMode>
+        <ErrorBoundary
+          fallback={<div role='alert'>Something went wrong</div>}
+          onError={() => {
+            setCaught((current) => current + 1)
+          }}
+          onReset={() => {
+            setResets((current) => current + 1)
+            setFailing(false)
+          }}
+          resetKeys={[key]}
+        >
+          <Child failing={failing} thrown='error' />
+        </ErrorBoundary>
+      </StrictMode>
     </main>
   )
 }
@@ -363,6 +404,35 @@ export function ShowBoundaryPage() {
     <main>
       <ErrorBoundary fallbackRender={EventFallback}>
         <ShowBoundaryChild />
+      </ErrorBoundary>
+    </main>
+  )
+}
+
+function HookResetFallback() {
+  const { resetBoundary } = useErrorBoundary()
+  return (
+    <div role='alert'>
+      <button type='button' onClick={() => resetBoundary('hook-note')}>Reset from the hook</button>
+    </div>
+  )
+}
+
+export function HookResetPage() {
+  const [failing, setFailing] = useState(true)
+  const [notice, setNotice] = useState('not reset')
+  return (
+    <main>
+      <output aria-label='Hook notice'>{notice}</output>
+      <ErrorBoundary
+        FallbackComponent={HookResetFallback}
+        onReset={(details) => {
+          const note = details.reason === 'imperative-api' ? details.args.join(' ') : ''
+          setNotice(`${details.reason} ${note}`.trimEnd())
+          setFailing(false)
+        }}
+      >
+        <Child failing={failing} thrown='error' />
       </ErrorBoundary>
     </main>
   )

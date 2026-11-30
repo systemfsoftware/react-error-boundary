@@ -1,6 +1,6 @@
 import { feature, Given, Then, When } from '@systemfsoftware/storybook-gherkin'
 import { expect } from 'storybook/test'
-import { SeenErrorPage, settle, ShowBoundaryPage } from './pages.tsx'
+import { HookResetPage, SeenErrorPage, settle, ShowBoundaryPage } from './pages.tsx'
 
 const meta = {
   title: 'Error boundary/Showing an error from an event',
@@ -26,6 +26,23 @@ export const ShowThenClear = {
     }),
     Then`the child is showing again`((ctx) => settle(expect(ctx.canvas.getByText('Child').textContent).toBe('Child'))),
   ),
+}
+
+export const HookResetForwardsTheArguments = {
+  ...f.scenario(
+    'the hook reset forwards its arguments to onReset',
+    Given`a child failed while rendering`((ctx) => settle(expect(ctx.canvas.getByRole('alert')).not.toBeNull())),
+    When`the caller resets from the hook`((ctx) => {
+      ctx.canvas.getByRole('button', { name: 'Reset from the hook' }).click()
+    }),
+    Then`the caller was told the forwarded argument and the child is showing`((ctx) =>
+      settle(
+        expect(ctx.canvas.getByRole('status', { name: 'Hook notice' }).textContent).toBe('imperative-api hook-note'),
+        expect(ctx.canvas.getByText('Content').textContent).toBe('Content'),
+      )
+    ),
+  ),
+  render: () => <HookResetPage />,
 }
 
 export const FallbackSeesTheThrownError = {

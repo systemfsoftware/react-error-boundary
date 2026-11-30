@@ -8,13 +8,17 @@ import {
   type PropsWithoutRef,
   type RefAttributes,
 } from 'react'
-import { jsx } from 'react/jsx-runtime'
 import { ErrorBoundary } from '../components/ErrorBoundary'
 import type { ErrorBoundaryProps } from '../types'
 
 type WrappedComponent<Props extends object, Type extends ComponentType<Props>> = ForwardRefExoticComponent<
   PropsWithoutRef<JSX.LibraryManagedAttributes<Type, Props>> & RefAttributes<ComponentRef<Type>>
 >
+
+type NamedComponent = {
+  readonly displayName?: string | undefined
+  readonly name?: string | undefined
+}
 
 export function withErrorBoundary<Props extends object, Type extends ComponentType<Props>>(
   Component: Type & ComponentType<Props>,
@@ -43,7 +47,12 @@ function wrapComponent<Props extends object, Type extends ComponentType<Props>>(
   errorBoundaryProps: ErrorBoundaryProps,
 ): WrappedComponent<Props, Type> {
   const Wrapped = forwardRef<ComponentRef<Type>, JSX.LibraryManagedAttributes<Type, Props>>((props, ref) =>
-    createElement(ErrorBoundary, errorBoundaryProps, jsx(Component, { ...props, ref }))
+    createElement(
+      ErrorBoundary,
+      errorBoundaryProps,
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- upstream casts the merged child props
+      createElement(Component, { ...props, ref } as Props),
+    )
   )
 
   Wrapped.displayName = `withErrorBoundary(${displayNameOf(Component)})`
@@ -51,7 +60,7 @@ function wrapComponent<Props extends object, Type extends ComponentType<Props>>(
   return Wrapped
 }
 
-function displayNameOf(Component: { readonly displayName?: string | undefined; readonly name: string }): string {
+function displayNameOf(Component: NamedComponent): string {
   return firstNonEmpty(Component.displayName, Component.name)
 }
 

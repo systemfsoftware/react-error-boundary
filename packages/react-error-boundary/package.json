@@ -51,7 +51,7 @@
   "sideEffects": false,
   "scripts": {
     "build": "tsdown",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tstyche",
     "lint": "f=${OXLINT_FORMAT:-${AGENT:+agent}}; effect-tsgo oxlint . --type-aware --format=${f:-default}",
     "test": "vitest run",
     "prepare": "pnpm run build",
@@ -84,6 +84,7 @@
     "react-dom": "^19.2.3",
     "storybook": "^10.6.9",
     "tsdown": "^0.23.7",
+    "tstyche": "7.2.5",
     "typescript": "^5.9.3",
     "vitest": "^5.1.1"
   }

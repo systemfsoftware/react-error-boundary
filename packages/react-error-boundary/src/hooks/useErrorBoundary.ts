@@ -9,7 +9,7 @@ type UseErrorBoundaryState =
 
 export type UseErrorBoundaryApi = {
   error: Opaque
-  resetBoundary: () => void
+  resetBoundary: (...args: Opaque[]) => void
   showBoundary: (error: Opaque) => void
 }
 
@@ -20,26 +20,7 @@ export type UseErrorBoundaryApi = {
  *
  * @returns The currently visible `error` (if one has been thrown), a `resetBoundary` method to reset and retry the nearest active error boundary, and a `showBoundary` method to display an error in the nearest error boundary
  */
-export function useErrorBoundary(): {
-  /**
-   * The currently visible `Error` (if one has been thrown).
-   */
-  error: Opaque
-
-  /**
-   * Method to reset and retry the nearest active error boundary (if one is active).
-   */
-  resetBoundary: () => void
-
-  /**
-   * Trigger the nearest error boundary to display the error provided.
-   *
-   * ℹ️ React handles errors thrown while rendering.
-   * Errors thrown in event handlers, or after async code has run, will not be caught automatically.
-   * This method is a way to imperatively show the nearest error boundary for those errors.
-   */
-  showBoundary: (error: Opaque) => void
-} {
+export function useErrorBoundary(): UseErrorBoundaryApi {
   const context = useContext(ErrorBoundaryContext)
 
   assertErrorBoundaryContext(context)
@@ -54,8 +35,8 @@ export function useErrorBoundary(): {
   const memoized = useMemo(
     () => ({
       error,
-      resetBoundary: () => {
-        resetErrorBoundary()
+      resetBoundary: (...args: Opaque[]) => {
+        resetErrorBoundary(...args)
         setState({ error: null, hasError: false })
       },
       showBoundary: (error: Opaque) =>

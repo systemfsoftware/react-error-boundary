@@ -1,6 +1,6 @@
 import { capture, feature, Given, Then, When } from '@systemfsoftware/storybook-gherkin'
 import { expect } from 'storybook/test'
-import { ResetPage, settle } from './pages.tsx'
+import { OrderedResetPage, ResetPage, settle } from './pages.tsx'
 
 const meta = {
   title: 'Error boundary/Retrying a failed render',
@@ -99,4 +99,25 @@ export const ResetKeyWithoutAnError = {
     ),
   ),
   args: { initiallyFailing: false },
+}
+
+export const ResetKeyClearsBeforeTheChildRetries = {
+  ...f.scenario(
+    'a new reset key clears the failure before the child retries',
+    Given`a child failed and the caller clears it in onReset`((ctx) =>
+      settle(expect(ctx.canvas.getByRole('alert').textContent).toContain('Something went wrong'))
+    ),
+    When`the caller changes the reset key`((ctx) => {
+      click(ctx, 'Change the reset key')
+    }),
+    Then`the child is showing and the failure was not caught again`((ctx) =>
+      settle(
+        expect(ctx.canvas.getByText('Content').textContent).toBe('Content'),
+        expect(ctx.canvas.queryByRole('alert')).toBeNull(),
+        expect(ctx.canvas.getByRole('status', { name: 'Reset count' }).textContent).toBe('1'),
+        expect(ctx.canvas.getByRole('status', { name: 'Caught count' }).textContent).toBe('1'),
+      )
+    ),
+  ),
+  render: () => <OrderedResetPage />,
 }
