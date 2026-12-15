@@ -1,9 +1,9 @@
-dist
-docs
-node_modules
-
+node_modules/
+dist/
+coverage/
+.tmp/
+*.tsbuildinfo
 .DS_Store
-.cache
-*.log
-.parcel-cache
-.pnp.*
+.direnv/
+/result
+/result-*
